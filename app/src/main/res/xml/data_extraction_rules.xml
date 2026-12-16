@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup and device-transfer rules for Android 12 and newer; see
+   backup_rules.xml for why these files are excluded.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="bitchord_auth.xml" />
+        <exclude domain="sharedpref" path="bitchord_auth_plain.xml" />
+        <exclude domain="sharedpref" path="bitchord_sources.xml" />
+        <exclude domain="sharedpref" path="bitchord_sources_plain.xml" />
+        <!-- Tester code and addon token: credentials for this phone's owner
+             (see AddonAuth); *_secure is encrypted, unsuffixed is legacy/fallback. -->
+        <exclude domain="sharedpref" path="bitchord_tester.xml" />
+        <exclude domain="sharedpref" path="bitchord_tester_secure.xml" />
+        <exclude domain="sharedpref" path="bitchord_addon_auth.xml" />
+        <exclude domain="sharedpref" path="bitchord_addon_auth_secure.xml" />
+        <!-- Playback queues are local session state; do not resurrect them after reinstall. -->
+        <exclude domain="sharedpref" path="bitchord_last_played.xml" />
+        <exclude domain="sharedpref" path="bitchord_bounded_context.xml" />
+        <exclude domain="sharedpref" path="bitchord_party_queue_stash.xml" />
+        <!-- Left on upgraded installs by the removed Listen Together feature:
+             party pseudonym key and server/token/device identity. Still excluded. -->
+        <exclude domain="sharedpref" path="bitchord_party_secret.xml" />
+        <exclude domain="sharedpref" path="bitchord_party_secret_plain.xml" />
+        <exclude domain="sharedpref" path="bitchord_listen_together.xml" />
+        <!-- Drive backup: the account grant belongs to this phone (see DriveBackup). -->
+        <exclude domain="sharedpref" path="bitchord_drive_backup.xml" />
+        <!-- Other devices' listening and what this one last uploaded: Drive sync's, and re-fetched from Drive. -->
+        <exclude domain="file" path="listening-peers/" />
+        <exclude domain="file" path="listening-synced/" />
+        <!-- Crash reports describe this device at the time; they are not data to restore elsewhere. -->
+        <exclude domain="file" path="crashes/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="bitchord_auth.xml" />
+        <exclude domain="sharedpref" path="bitchord_auth_plain.xml" />
+        <exclude domain="sharedpref" path="bitchord_sources.xml" />
+        <exclude domain="sharedpref" path="bitchord_sources_plain.xml" />
+        <!-- Tester code and addon token: credentials for this phone's owner
+             (see AddonAuth); *_secure is encrypted, unsuffixed is legacy/fallback. -->
+        <exclude domain="sharedpref" path="bitchord_tester.xml" />
+        <exclude domain="sharedpref" path="bitchord_tester_secure.xml" />
+        <exclude domain="sharedpref" path="bitchord_addon_auth.xml" />
+        <exclude domain="sharedpref" path="bitchord_addon_auth_secure.xml" />
+        <!-- Playback queues are local session state; do not resurrect them after reinstall. -->
+        <exclude domain="sharedpref" path="bitchord_last_played.xml" />
+        <exclude domain="sharedpref" path="bitchord_bounded_context.xml" />
+        <exclude domain="sharedpref" path="bitchord_party_queue_stash.xml" />
+        <!-- Left on upgraded installs by the removed Listen Together feature:
+             party pseudonym key and server/token/device identity. Still excluded. -->
+        <exclude domain="sharedpref" path="bitchord_party_secret.xml" />
+        <exclude domain="sharedpref" path="bitchord_party_secret_plain.xml" />
+        <exclude domain="sharedpref" path="bitchord_listen_together.xml" />
+        <!-- Drive backup: the account grant belongs to this phone (see DriveBackup). -->
+        <exclude domain="sharedpref" path="bitchord_drive_backup.xml" />
+        <!-- Other devices' listening and what this one last uploaded: Drive sync's, and re-fetched from Drive. -->
+        <exclude domain="file" path="listening-peers/" />
+        <exclude domain="file" path="listening-synced/" />
+        <!-- Crash reports describe this device at the time; they are not data to restore elsewhere. -->
+        <exclude domain="file" path="crashes/" />
+    </device-transfer>
+</data-extraction-rules>

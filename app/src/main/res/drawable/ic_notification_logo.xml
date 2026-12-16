@@ -1,0 +1,18 @@
+<!--
+  Status-bar / notification variant of the UpChord U mark (assets/LogoTransparent.svg).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <group
+      android:scaleX="0.029762"
+      android:scaleY="0.029762"
+      android:translateX="2.4167"
+      android:translateY="2.0000">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M0.00,38.00L0.00,350.00A322.00,322.00 0 0,0 644.00,350.00L644.00,38.00A38.00,38.00 0 0,0 568.00,38.00L568.00,350.00A246.00,246.00 0 0,1 76.00,350.00L76.00,38.00A38.00,38.00 0 0,0 0.00,38.00Z M115.00,72.00L115.00,350.00A207.00,207.00 0 0,0 529.00,350.00L529.00,72.00A31.00,31.00 0 0,0 467.00,72.00L467.00,350.00A145.00,145.00 0 0,1 177.00,350.00L177.00,72.00A31.00,31.00 0 0,0 115.00,72.00Z M217.00,106.00L217.00,350.00A105.00,105.00 0 0,0 427.00,350.00L427.00,106.00A25.00,25.00 0 0,0 377.00,106.00L377.00,350.00A55.00,55.00 0 0,1 267.00,350.00L267.00,106.00A25.00,25.00 0 0,0 217.00,106.00Z"/>
+  </group>
+</vector>

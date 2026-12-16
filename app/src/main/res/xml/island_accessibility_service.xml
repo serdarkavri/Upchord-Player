@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No events and no screen content: the service exists only so the Dynamic Island
+     can use the accessibility-overlay window type, which draws above the status bar. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/dynamic_island_accessibility_description" />

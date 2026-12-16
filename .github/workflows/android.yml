@@ -1,0 +1,67 @@
+name: Android Release APK
+
+# Manual only (Actions → Android Release APK → Run workflow). It builds the
+# signed assembleProdRelease and keeps the phone, TV and watch APKs as run
+# artifacts. release-apk.yml already builds and publishes the phone APK on
+# every push to main, so running this on push too built the same APK twice.
+on:
+  workflow_dispatch:
+
+jobs:
+  build-prod-release:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v7
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v6
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: gradle
+
+    - name: Setup Secrets (Keystore & local.properties)
+      run: |
+        echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
+        echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
+        echo "ADDON_AUTH_SERVER=${{ secrets.ADDON_AUTH_SERVER }}" >> local.properties
+
+        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > upchord-release.p12
+        {
+          echo "storeFile=upchord-release.p12"
+          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+          echo "keyAlias=${{ secrets.KEY_ALIAS }}"
+          echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
+        } > keystore.properties
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Build Signed Prod Release APK
+      run: ./gradlew assembleProdRelease
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: upchord-prod-release-signed
+        path: app/build/outputs/apk/prod/release/*.apk
+
+    # Built by the same assembleProdRelease, with the same key. The watch app
+    # only pairs with a phone app signed by the same key, so a prod watch APK
+    # for these phone builds can only come from here, never a local build.
+    - name: Upload Wear OS APK Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: upchord-wear-prod-release-signed
+        path: wearos/build/outputs/apk/prod/release/*.apk
+
+    # The same assembleProdRelease builds the TV app too, with the same key, so
+    # release TV APKs come from this run instead of a local machine.
+    - name: Upload Android TV APK Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: upchord-tv-prod-release-signed
+        path: tv/build/outputs/apk/prod/release/*.apk
+        if-no-files-found: error

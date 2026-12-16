@@ -1,0 +1,46 @@
+name: Native FFmpeg
+
+# Rebuilds the vendored libffmpegJNI.so when the decoder list changes. The
+# Android build does not run this: the .so is committed under jniLibs, and the
+# NDK toolchain is only available on the desktop runner.
+on:
+  workflow_dispatch:
+  push:
+    branches: [chore/ffmpeg-ape-wavpack]
+    paths:
+      - 'native/ffmpeg/**'
+      - '.github/workflows/native-ffmpeg.yml'
+
+concurrency:
+  group: native-ffmpeg-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: libffmpegJNI (arm64-v8a, armeabi-v7a, x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Locate the NDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          NDK="$SDK/ndk/27.0.12077973"
+          if [ ! -d "$NDK" ]; then
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973"
+          fi
+          test -d "$NDK/toolchains/llvm/prebuilt/linux-x86_64"
+          echo "ANDROID_NDK=$NDK" >> "$GITHUB_ENV"
+
+      - name: Build libffmpegJNI.so
+        run: |
+          chmod +x native/ffmpeg/build.sh
+          WORK="$RUNNER_TEMP/ffmpeg" native/ffmpeg/build.sh
+
+      - name: Upload the rebuilt libraries
+        uses: actions/upload-artifact@v7
+        with:
+          name: libffmpegJNI-ape-wavpack
+          path: app/src/main/jniLibs/*/libffmpegJNI.so
+          if-no-files-found: error

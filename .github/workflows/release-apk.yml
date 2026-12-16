@@ -1,0 +1,112 @@
+name: Release APK
+
+# Builds a signed UpChord Player Release APK and publishes it to GitHub Releases.
+# Telegram notifications are intentionally disabled.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish UpChord Player APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Write local.properties
+        run: : > local.properties
+
+      - name: Prepare release signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > upchord-player-release.p12
+            STORE_PASS="$KEYSTORE_PASSWORD"
+            ALIAS="$KEY_ALIAS"
+            KEY_PASS="$KEY_PASSWORD"
+          else
+            echo "KEYSTORE_BASE64 secret not set; generating a release signing keystore."
+            STORE_PASS="upchord-player-release"
+            ALIAS="upchord-player"
+            KEY_PASS="upchord-player-release"
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore upchord-player-release.p12 \
+              -storepass "$STORE_PASS" \
+              -keypass "$KEY_PASS" \
+              -alias "$ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=UpChord Player, O=UpChord, C=TR"
+          fi
+          {
+            echo "storeFile=upchord-player-release.p12"
+            echo "storePassword=$STORE_PASS"
+            echo "keyAlias=$ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > keystore.properties
+
+      - name: Compute the release version
+        id: version
+        run: |
+          echo "VERSION_CODE=$((1 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "TAG=v1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Build Rust DSP native library
+        run: |
+          cargo test --manifest-path native/upchord_dsp/Cargo.toml
+          bash native/upchord_dsp/build-android.sh
+
+      - name: Build the signed prod APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleProdRelease \
+            -PupchordVersionCode="$VERSION_CODE" \
+            -PupchordVersionName="$VERSION_NAME"
+
+      - name: Pick the universal APK
+        run: |
+          APK=$(find app/build/outputs/apk/prod/release -name '*universal*.apk' | head -n 1)
+          [ -n "$APK" ] || APK=$(find app/build/outputs/apk/prod/release -name '*.apk' | head -n 1)
+          test -n "$APK" || { echo "No APK produced"; exit 1; }
+          cp "$APK" "UpChord-Player-$VERSION_NAME.apk"
+          ls -lh "UpChord-Player-$VERSION_NAME.apk"
+          echo "APK=UpChord-Player-$VERSION_NAME.apk" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "UpChord Player $VERSION_NAME" \
+              --target "$GITHUB_SHA" \
+              --generate-notes
+          fi

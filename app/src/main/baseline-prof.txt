@@ -1,0 +1,22 @@
+# Baseline profile for UpChord: ahead-of-time ART compilation for startup,
+# scrolling, Dynamic Island, Now Playing, Lyrics, Rust DSP JNI bridge, and
+# hot UI/rendering libraries (Haze, Coil 3). Sideloaded APKs ingest this via
+# ProfileInstaller (`BaselineProfileOptimizer`).
+#
+# Wildcards rather than a recorded profile: recording one needs a macrobenchmark
+# run on an API 33+ or rooted device. This is a superset of any recorded journey
+# for our own code and hot rendering dependencies.
+HSPLcom/serdarkavri/upchord/**->**(**)**
+HSPLcom/serdarkavri/upchord/ui/island/**->**(**)**
+HSPLcom/serdarkavri/upchord/ui/player/**->**(**)**
+HSPLcom/serdarkavri/upchord/ui/screens/**->**(**)**
+HSPLcom/serdarkavri/upchord/ui/components/**->**(**)**
+HSPLcom/serdarkavri/upchord/ui/beam/**->**(**)**
+HSPLcom/serdarkavri/upchord/ui/performance/**->**(**)**
+HSPLcom/serdarkavri/upchord/playback/audio/**->**(**)**
+HSPLcom/my/kizzy/**->**(**)**
+HSPLdev/chrisbanes/haze/**->**(**)**
+HSPLcoil3/**->**(**)**
+Lcom/serdarkavri/upchord/**;
+Ldev/chrisbanes/haze/**;
+Lcoil3/**;

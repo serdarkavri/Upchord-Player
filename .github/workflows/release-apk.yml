@@ -84,7 +84,7 @@ jobs:
       - name: Build the signed prod APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleProdRelease \
+          ./gradlew :app:assembleProdRelease \
             -PupchordVersionCode="$VERSION_CODE" \
             -PupchordVersionName="$VERSION_NAME"
 

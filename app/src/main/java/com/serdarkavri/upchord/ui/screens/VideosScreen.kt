@@ -268,7 +268,7 @@ fun VideosScreen(
             matchesFolder && matchesQuery
         }
     }
-    val isRowPlaying = remember(currentSong) { playingRowMatcher(currentSong) }
+    val isRowPlaying = remember(filteredVideos, currentSong) { playingRowMatcher(filteredVideos, currentSong) }
 
     LazyColumn(
         state = listState,

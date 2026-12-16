@@ -4215,11 +4215,11 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
 }
 
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
-@Composable
 private val PlayerSettingsCategories = SettingsCategory.entries.filter {
     it != SettingsCategory.DOWNLOADS && it != SettingsCategory.CONTENT_PREFERENCES
 }
 
+@Composable
 private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
     SettingsGroup {
         PlayerSettingsCategories.forEachIndexed { index, category ->
